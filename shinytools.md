@@ -2,15 +2,15 @@ Welcome to the shinytools wiki!
 
 ## Functions
 
-The following functions are available. For a complete reference of all functions, see the wiki.
+The following functions are available. Click on a function name to view more.
 
 | function              | arguments | description | 
 | :-------              | :-------- | :---------- |
-| `addCSS`              | `elem`, `css` | add a css class to an element
-| `clearInputs`         | `elem` | set input values to `value = ""`. elems is an array or single item
-| `consoleLog`          | `value`, `asDir=TRUE` | log values to the browser console
-| `hideElem`            | `id`| hide an element
-| `innerHTML`           | `elem`, `string`, `delay` | write values to an element. 
+| [`add_css`](#add_css)           | `elem`, `css` | add a css class to an element
+| [`clear_inputs`](#clear_inputs) | `elem`, `value` | set input values to `value = ""`. 
+| [`console_log`](#console_log) | `x`, `asDir=TRUE` | log values to the browser console
+| [`hide_elem`](#hide_elem) | `id`| hide an element
+| [`innerHTML`](#inner_html) | `elem`, `string`, `delay` | write values to an element. 
 | `refreshPage`         |  --- | trigger a page refresh (`history.go(0)`)
 | `removeCSS`           | `elem`, `css` | remove a css class from an element
 | `scrollToTop`         | --- | scroll to top of page
