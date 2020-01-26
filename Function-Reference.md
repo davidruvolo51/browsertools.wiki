@@ -1,7 +1,3 @@
-Welcome to the shinytools wiki!
-
-## Functions
-
 The following functions are available. Click on a function name to view more.
 
 | function              | arguments | description | 
