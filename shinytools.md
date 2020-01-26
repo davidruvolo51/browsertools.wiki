@@ -6,121 +6,143 @@ The following functions are available. Click on a function name to view more.
 
 | function              | arguments | description | 
 | :-------              | :-------- | :---------- |
-| [`add_css`](#add_css)           | `elem`, `css` | add a css class to an element
-| [`clear_inputs`](#clear_inputs) | `elem`, `value` | set input values to `value = ""`. 
+| [`add_css`](#add_css) | `elem`, `css` | add a css class to an element
+| [`clear_inputs`](#clear_inputs) | `elem`, `value` | set input values to `value = ""` or a user defined value. 
 | [`console_log`](#console_log) | `x`, `asDir=TRUE` | log values to the browser console
-| [`hide_elem`](#hide_elem) | `id`| hide an element
-| [`innerHTML`](#inner_html) | `elem`, `string`, `delay` | write values to an element. 
-| `refreshPage`         |  --- | trigger a page refresh (`history.go(0)`)
-| `removeCSS`           | `elem`, `css` | remove a css class from an element
-| `scrollToTop`         | --- | scroll to top of page
-| `showElem`            | `id` | show an element
-| `setElementAttribute` | `elem`, `attr`, `value` | send values to a named attribute of an element
-| `toggleCSS`           | `elem`, `css` | toggle a css class
+| [`hide_elem`](#hide_elem) | `elem`, `css` | hides an element by adding a class by name or `hidden` 
+| [`inner_html`](#inner_html) | `elem`, `string`, `delay` | write values to an element. 
+| [`refresh_page`](#refresh_page) |  --- | trigger a page refresh (`history.go(0)`)
+| [`remove_css`](#remove_css) | `elem`, `css` | remove a css class from an element
+| [`set_element_attribute`](#set_element_attribute) | `elem`, `attr`, `value` | update an attribute of an element 
+| [`scroll_to_top`](#scroll_to_top) | --- | scroll to top of page
+| [`show_elem`](#show_elem) | `elem`, `css` | show an element by removing a class name or `hidden`
+| [`toggle_css`](#toggle_css) | `elem`, `css` | toggle a css class
 
+<span id="add_css" />
+### add_css
 
-### addCSS
-
-This function applies a class name to a specific element. This function uses `querySelector` to allow for `id` or `class` names. If using `ids` use, `#` + `someid`.
-
-```r
-js$addCSS(elem = "#sidebar", css = "classname");
-```
-
-### clearInputs
-
-This function sets the value text-based inputs to `""` (nothing). Enter one or more elements.
+This function applies a class name to a specific element. This function uses `querySelector` to allow for `id` or `class` names. If using `ids` use, `#` + `someid`. Otherwise, use `css = "some-classname"`. Since the function uses query selector, you can also use various selector path combinations.
 
 ```r
-js$clearInputs(elem = "#username")
+add_css(elem = "#sidebar", css = "classname");
 ```
 
-### consoleLog
+<span id="clear_inputs" />
+### clear_inputs
+
+This function sets the value text-based inputs to `""` (nothing) or to a value of your choice. Enter one or more elements.
+
+```r
+clear_inputs(elem = "#username")
+```
+
+<span id="console_log" />
+
+### console_log
 
 This function outputs a value to the browser's console. By default, the console method is `dir` this will expanded nested elements. Use `FALSE` if needed.
 
 ```r
-js$consoleLog(value = iris)
+console_log(x = iris)
 ```
 
+<span id="hide_elem" />
 
-### hideElem
+### hide_elem
 
-This function hides an element using `display: none` and sets the attribute `hidden`. The JS function uses `querySelector` so you can enter an id or a class name.
-
-In the css file assign a class name `hidden` associated with the element you want to show/hide.
+This function hides an element using a corresponding class name of `hidden` or by one of your choice (similar to `remove_css`) and sets the attribute `hidden`. The function is structured this way to allow you to hide elements using other css transformations and to allow for content that needs to be visually hidden. If you have content that you want to hide and it is purely visually, I would recommend using the following markup for the class hidden as opposed to `display: none;`
 
 ```css
-/* css */
-#sidebar.hidden {
-    display: block;
-    background-color: blue;
-    transition: all 1s ease-in-out;
+.hidden {
+    position: absolute;
+    clip: rect(0, 0, 0, 0);
+    clip: rect(0 0 0 0);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
 }
 ```
+The JS function uses `querySelector` so you can enter an id or a class name.
 
 ```r
 # in r
-js$hideElem(elem = "#sidebar")
+hide_elem(elem = "#mydiv")
 ```
 
-### innerHTML
+See also [show_elem](#show_elem).
 
-The function `innerHTML` update the content of an element. You can use either an id or class name. Use the `delay` attribute to add a pause before updating content. This is useful content rendered server-side. The `delay` argument is time in milliseconds.
+<span id="inner_html" />
+
+### inner_html
+
+The function `inner_html` updates the content of an element. You can use either an id or class name. Use the `delay` attribute to add a pause before updating content. This is useful content rendered server-side. The `delay` argument is time in milliseconds.
 
 ```r
-js$innerHTML(elem = "#sidebar", string = "Hello, world!", delay = 50)
+inner_html(elem = "#mytitle", string = "Hello, world!", delay = 50)
 ```
 
-### refreshPage
+<span id="refresh_page" />
 
-When calld in the server, this will refresh the application. 
+### refresh_page
+
+When called in the server, this will refresh the application. 
 
 ```r
-js$refreshPage()
+refresh_Page()
 ```
 
-### removeCSS
+<span id="remove_css" />
+
+### remove_css
 
 This function removes a class from an element (by id or class name).
 
 ```r
-js$removeCSS(elem = "#sidebar", css = "someclass")
+remove_css(elem = "#sidebar", css = "someclass")
 ```
 
-### scrollToTop
+<span id="scroll_to_top" />
 
-This function scrolls to the top of the page.
+### scroll_to_top
+
+This function resets the current view to the top of the page.
 
 ```r
-js$scrollToTop()
+scroll_to_top()
 ```
 
-### showElem
+<span id="show_elem" />
 
-This function shows an element by id or class name. This function works be removing a class name `hidden` rather than modifying the display properties. In the css file assign a class name `hidden` associated with the element you want to show/hide.
+### show_elem
+
+This function shows an element by id or class name. This function works be removing a class name `hidden` rather than modifying the display properties. In the css file assign a class name `hidden` associated with the element you want to show/hide. If you have content that you want to hide and it is purely visually, I would recommend using the following markup for the class hidden as opposed to `display: none;`
 
 ```css
-/* css */
-#sidebar.hidden {
-    display: block;
-    background-color: blue;
-    transition: all 1s ease-in-out;
+.hidden {
+    position: absolute;
+    clip: rect(0, 0, 0, 0);
+    clip: rect(0 0 0 0);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
 }
 ```
 
 ```r
-# in R
-js$showElem(elem = "#sidebar")
+show_elem(elem = "#sidebar")
 ```
+
+<span id="set_element_attribute" />
 
 ### set_element_attribute
 
-Use this function to modify an attribute of an element.
+Use this function to modify any attribute of an element.
 
 ```r
-set_element_attribute(elem = "#sidebar", attr="data-myattr", value = "hello world")
+set_element_attribute(elem = "#sidebar", attr="data-value", value = "hello-world")
 ```
+
+<span id="toggle_css" />
 
 ### toggle_css
 
