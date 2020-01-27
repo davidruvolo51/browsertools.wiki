@@ -67,6 +67,12 @@ The JS function uses `querySelector` so you can enter an id or a class name.
 hide_elem(elem = "#mydiv")
 ```
 
+You can also tell the function to remove another css class using the `css` argument.
+
+```r
+hide_elem(elem = "#mydiv", css = "my-custom-class")
+```
+
 See also [show_elem](#show_elem).
 
 <span id="inner_html" />
@@ -126,8 +132,16 @@ This function shows an element by id or class name. This function works be remov
 }
 ```
 
+In R...
+
 ```r
 show_elem(elem = "#sidebar")
+```
+
+You can also specify another class to use.
+
+```r
+show_elem(elem = "#sidebar", css = "my-class")
 ```
 
 <span id="set_element_attribute" />
