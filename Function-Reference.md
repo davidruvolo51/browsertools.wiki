@@ -15,6 +15,7 @@ The following functions are available. Click on a function name to view more.
 | [`toggle_css`](#toggle_css) | `elem`, `css` | toggle a css class
 
 <span id="add_css" />
+
 ### add_css
 
 This function applies a class name to a specific element. This function uses `querySelector` to allow for `id` or `class` names. If using `ids` use, `#` + `someid`. Otherwise, use `css = "some-classname"`. Since the function uses query selector, you can also use various selector path combinations.
@@ -24,6 +25,7 @@ add_css(elem = "#sidebar", css = "classname");
 ```
 
 <span id="clear_inputs" />
+
 ### clear_inputs
 
 This function sets the value text-based inputs to `""` (nothing) or to a value of your choice. Enter one or more elements.
