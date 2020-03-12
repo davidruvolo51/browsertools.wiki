@@ -235,14 +235,6 @@ lorem_lipsum <- function(n) {
 # ui
 ui <- tagList(
     browsertools::use_browsertools(),
-    tags$head(
-        tags$style(
-            ".large-blue-text {",
-            "color: blue;",
-            "font-size: 32pt;",
-            "}"
-        )
-    ),
     tags$main(
         tags$h1("scroll_to_top example"),
         lorem_lipsum(n = 20),
@@ -311,5 +303,40 @@ set_element_attribute(elem = "#sidebar", attr="data-value", value = "hello-world
 This function toggles a specific class of an element.
 
 ```r
-toggle_css(elem = "#sidebar", css = "someclass")
+library(shiny)
+
+# ui
+ui <- tagList(
+    browsertools::use_browsertools(),
+    tags$head(
+        tags$style(
+            ".large-blue-text {",
+            "color: blue;",
+            "font-size: 32pt;",
+            "}"
+        )
+    ),
+    tags$main(
+        tags$h1("toggle_css example"),
+        tags$p(
+            id = "txt",
+            "Click the button below to toggle the text styling"
+        ),
+        tags$button(
+            id = "btn",
+            class = "action-button shiny-bound-input",
+            "Toggle Styles"
+        )
+    )
+)
+
+# server
+server <- function(input, output, session) {
+    observeEvent(input$btn, {
+        browsertools::toggle_css(elem = "#txt", css = "large-blue-text")
+    })
+}
+
+# app
+shinyApp(ui, server)
 ```
