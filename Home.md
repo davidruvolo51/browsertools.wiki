@@ -77,7 +77,77 @@ clear_inputs(elem = "#username")
 This function outputs a value to the browser's console. By default, the console method is `dir` this will expanded nested elements. Use `FALSE` if needed.
 
 ```r
-console_log(x = iris)
+library(shiny)
+
+# ui
+ui <- tagList(
+    browsertools::use_browsertools(),
+    tags$main(
+        tags$h1("console_log example"),
+        tags$p(
+            id = "txt",
+            "Open the dev console, and then click the button below to print as message to the console."
+        ),
+        tags$button(
+            id = "btn",
+            class = "action-button shiny-bound-input",
+            "Send Message"
+        )
+    )
+)
+
+# server
+server <- function(input, output, session) {
+    observeEvent(input$btn, {
+        browsertools::console_log(x = "hello, world!")
+    })
+}
+
+# app
+shinyApp(ui, server)
+```
+
+<span id="console_table" />
+
+### console_table
+
+Use `console_table` to sent data to the console and rendered as a table. You must convert the data to json format. Use the function `as_js_object` in this package to prep the data.
+
+```r
+library(shiny)
+
+# ui
+ui <- tagList(
+    browsertools::use_browsertools(),
+    tags$main(
+        tags$h1("console_table example"),
+        tags$p(
+            id = "txt",
+            "Click the button below to print a table in the console"
+        ),
+        tags$button(
+            id = "btn",
+            class = "action-button shiny-bound-input",
+            "Go!"
+        )
+    )
+)
+
+# server
+server <- function(input, output, session) {
+    observeEvent(input$btn, {
+
+        # convert data
+        d <- browsertools::as_js_object(iris[1:5, ])
+
+        # send to console
+        browsertools::console_table(d)
+        
+    })
+}
+
+# app
+shinyApp(ui, server)
 ```
 
 <span id="hide_elem" />
