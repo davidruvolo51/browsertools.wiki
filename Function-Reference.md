@@ -9,6 +9,7 @@ The following functions are available. Click on a function name to view more.
 | [`inner_html`](#inner_html) | `elem`, `string`, `delay` | write values to an element. 
 | [`refresh_page`](#refresh_page) |  --- | trigger a page refresh (`history.go(0)`)
 | [`remove_css`](#remove_css) | `elem`, `css` | remove a css class from an element
+| [`remove_element`](#remove_element) | `elem` | remove an element from the DOM
 | [`set_element_attribute`](#set_element_attribute) | `elem`, `attr`, `value` | update an attribute of an element 
 | [`scroll_to_top`](#scroll_to_top) | --- | scroll to top of page
 | [`show_elem`](#show_elem) | `elem`, `css` | show an element by removing a class name or `hidden`
