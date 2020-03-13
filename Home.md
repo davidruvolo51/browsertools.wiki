@@ -1,28 +1,125 @@
-The following functions are available. Click on a function name to view more.
+# Browsertools Reference
+
+On this page, you can find more information about the functions included in the `browsertools` package.
+
+## Contents
+
+- [Quick Reference](#quick-reference)
+- [Function Reference](#function-reference)
+    - [`use_browsertools`](#use_browsertools)
+    - [`add_css`](#add_css)
+    - [`as_js_object`](#as_js_object)
+    - [`clear_inputs`](#clear_inputs)
+    - [`console_log`](#console_log)
+    - [`console_table`](#console_table)
+    - [`hide_elem`](#hide_elem)
+    - [`inner_html`](#inner_html)
+    - [`refresh_page`](#refresh_page)
+    - [`remove_css`](#remove_css)
+    - [`remove_element`](#remove_element)
+    - [`remove_element_attribute](#remove_element_attribute)
+    - [`set_element_attribute`](#set_element_attribute)
+    - [`scroll_to_top`](#scroll_to_top)
+    - [`show_elem`](#show_elem)
+    - [`toggle_css`](#toggle_css)
+
+<span id="quick-reference" >
+
+## Quick Reference
+
+The functions and their arguments and descriptions included in the `browsertools` are listed in the following table. Click on a function name for more information and examples.
 
 | function              | arguments | description | 
 | :-------              | :-------- | :---------- |
+| [`use_browsertools`](#use_browsertools) | --- | loads the browsertool dependencies into your shiny app (required)
 | [`add_css`](#add_css) | `elem`, `css` | add a css class to an element
-| [`as_js_object](#as_js_object) | `x` | a data.frame to convert to javascript object
+| [`as_js_object`](#as_js_object) | `x` | a data.frame to convert to javascript object
 | [`clear_inputs`](#clear_inputs) | `elem`, `value` | set input values to `value = ""` or a user defined value. 
 | [`console_log`](#console_log) | `x` | log values to the browser console
-| [`console_table](#console_table) | `x` | a json object to display in the console; use `as_js_object` function to convert your data before passing into the function
+| [`console_table`](#console_table) | `x` | a json object to display in the console; use `as_js_object` function to convert your data before passing into the function
 | [`hide_elem`](#hide_elem) | `elem`, `css` | hides an element by adding a class by name or `hidden` 
 | [`inner_html`](#inner_html) | `elem`, `string`, `delay` | write values to an element. 
 | [`refresh_page`](#refresh_page) |  --- | trigger a page refresh (`history.go(0)`)
 | [`remove_css`](#remove_css) | `elem`, `css` | remove a css class from an element
 | [`remove_element`](#remove_element) | `elem` | remove an element from the DOM
-| [`remove_element_attribute](#remove_element_attribute) | `elem`, `attr` | remove an attribute from an element
+| [`remove_element_attribute`](#remove_element_attribute) | `elem`, `attr` | remove an attribute from an element
 | [`set_element_attribute`](#set_element_attribute) | `elem`, `attr`, `value` | update an attribute of an element 
 | [`scroll_to_top`](#scroll_to_top) | --- | scroll to top of page
 | [`show_elem`](#show_elem) | `elem`, `css` | show an element by removing a class name or `hidden`
 | [`toggle_css`](#toggle_css) | `elem`, `css` | toggle a css class
 
+## Function Reference
+
+The following section provides more information about each function, as well as examples. All functions are written in vanilla javascript. The js code is optimized for use in development or production applications (~2kb). Babel is used to transpile and minify js code.
+
+<span id="use_browsertools">
+
+### use_browsertools
+
+Calling the `use_browsertools` function loads the package's dependencies into your application. This is required for using any function in your app.
+
+#### Use
+
+This function has no input arguments
+
+#### Examples
+
+In the shiny UI, call the function at the beginning.
+
+```r
+library(shiny)
+
+# ui.R
+ui <- tagList(
+    browsertools::use_browsertools(),
+    ...
+)
+
+# server.R
+server <- function(input, output, session) {
+
+}
+
+# app
+shinyApp(ui, server)
+```
+
 <span id="add_css" />
 
 ### add_css
 
-This function applies a class name to a specific element. This function uses `querySelector` to allow for `id` or `class` names. If using `ids` use, `#` + `someid`. Otherwise, use `css = "some-classname"`. Since the function uses query selector, you can also use various selector path combinations.
+The function `add_css` adds a css classname to an element by ID or class. This may be useful if you want to manipulate the client based on user interaction.
+
+#### Use
+
+This function takes the following arguments
+
+- `elem`: the selector of an html element that you wish to modify
+- `css`: the css classname that you wish to add
+
+This function uses js's `querySelector` to for selecting elements. You can you select html elements in a number of ways: ID selectors (e.g., `"#myelem"`), class selectors (e.g.,`some-element`), type selectors (e.g., `select`), attribute selectors (e.g., `input[name="some-input-name"]`), combinators (e.g., `:first-child`), etc.. This function will only select the first element using the selector path. See Mozilla's [CSS Selectors guide](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_Selectors) for more information.
+
+
+#### Examples
+
+Here are a few examples of using the function with different selector types. Let's say there is a block style called `blue-text`.
+
+```r
+# ID selector: <p id="myelem">hello, world</p>
+add_css(elem = "#myelem", css = "blue-text")
+
+# Class Selector: <p class="text">hello, world</p>
+add_css(elem = "text", css = "blue-text")
+
+# Type selector: <p class="text">hello, world</p>
+add_css(elem = "p", css = "blue-text")
+
+# Attribute Selectors: <p data-value="hello world">hello, world</p>
+add_css(elem = "[data-value='helo world']", css = "blue-text")   # attribute only
+add_css(elem = "p[data-value='helo world']", css = "blue-text")  # type + attribute
+```
+
+The following example demonstrates how to add a class to an element when a button is clicked.
 
 ```r
 library(shiny)
@@ -67,7 +164,15 @@ shinyApp(ui, server)
 
 ### as_js_object
 
-This function converts a data.frame into a javascript object. This is useful for passing R data objects into javascript libraries such as D3.
+The `as_js_object` function is useful for transforming R objects to javascript arrays and objects. This is important for linking Shiny and JavaScript libraries. You will need to define a custom handler in order to use it in js.
+
+#### Use
+
+This function has one input argument.
+
+- `x`: an array or data.frame to convert
+
+#### Example
 
 ```r
 d <- browsertools::as_js_object(iris[1:5, ])
@@ -106,7 +211,26 @@ clear_inputs(elem = "#username")
 
 ### console_log
 
-This function outputs a value to the browser's console. By default, the console method is `dir` this will expanded nested elements. Use `FALSE` if needed.
+`console_log` allows you to send string, value, or object to the browser's console. This is ideal for debugging shiny apps or printing helpful error messages in production applications.
+
+#### Use
+
+This function has one input argument.
+
+- `x`: an R object to send to the browser console (i.e., value, string, array, etc.).
+
+If you would like to display a data.frame in the console, I would recommend using [`as_js_object`](#as_js_object) and [`console_table`](#console_table)
+
+#### Examples
+
+Use this function in the shiny server as written in the following examples.
+
+```r
+# in server.R
+console_log(x = "Hello, Browser! I am sent from the shiny server.")
+```
+
+The following example shows how to use this function using based on client interaction.
 
 ```r
 library(shiny)
@@ -143,7 +267,26 @@ shinyApp(ui, server)
 
 ### console_table
 
-Use `console_table` to sent data to the console and rendered as a table. You must convert the data to json format. Use the function `as_js_object` in this package to prep the data.
+The `console_table` function is useful for printing data in the js console in table format. This may be useful for debugging or providing helpful error messages in production apps.
+
+#### Use
+
+This function takes one argument.
+
+- `x`: a converted R object into JS format
+
+To send data to the console. Use the function `as_js_object` to transform data into a javascript object. (See examples)
+
+#### Examples
+
+Convert data before sending using `console_table`.
+
+```r
+df <- as_js_object(x = iris[1:5, ])
+console_table(x = df)
+```
+
+The following example demonstates how to send data to the console when a button is clicked. 
 
 ```r
 library(shiny)
