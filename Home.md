@@ -5,6 +5,8 @@ On this page, you can find more information about the functions included in the 
 ## Contents
 
 - [Quick Reference](#quick-reference)
+- [Concepts](#concepts)
+    - [Selecting Elements](#selecting-elements)
 - [Function Reference](#function-reference)
     - [`use_browsertools`](#use_browsertools)
     - [`add_css`](#add_css)
@@ -17,7 +19,7 @@ On this page, you can find more information about the functions included in the 
     - [`refresh_page`](#refresh_page)
     - [`remove_css`](#remove_css)
     - [`remove_element`](#remove_element)
-    - [`remove_element_attribute](#remove_element_attribute)
+    - [`remove_element_attribute`](#remove_element_attribute)
     - [`set_element_attribute`](#set_element_attribute)
     - [`scroll_to_top`](#scroll_to_top)
     - [`show_elem`](#show_elem)
@@ -47,6 +49,103 @@ The functions and their arguments and descriptions included in the `browsertools
 | [`scroll_to_top`](#scroll_to_top) | --- | scroll to top of page
 | [`show_elem`](#show_elem) | `elem`, `css` | show an element by removing a class name or `hidden`
 | [`toggle_css`](#toggle_css) | `elem`, `css` | toggle a css class
+
+<span id="concepts"/>
+
+## Concepts
+
+<span id="concepts-selecting-elements" />
+
+### Selecting Elements
+
+Many of these function uses js's `querySelector` to for selecting elements (ie., input argument `elem`). You can you select html elements in a number of ways: ID selectors (e.g., `"#myelem"`), class selectors (e.g.,`some-element`), type selectors (e.g., `select`), attribute selectors (e.g., `input[name="some-input-name"]`), combinators (e.g., `:first-child`), etc.. This function will only select the first element using the selector path. See Mozilla's [CSS Selectors guide](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_Selectors) for more information.
+
+Here are a few examples of using the function `toggle_css` using different selector types. Let's say there is a block style called `blue-text`.
+
+```r
+library(shiny)
+library(browsertools)
+
+# ui.R
+ui <- tagList(
+    browsertools::use_browsertools(),
+    tags$head(
+        tags$style(
+            ".blue {color: blue;}",
+            ".error {color: red;}",
+            ".link {font-weight: bold; font-size: 16pt;}",
+            ".italic {font-style: italic; }",
+            ".upper {text-transform: uppercase;}"
+        )
+    ),
+    tags$h1("Selecting Elements Examples"),
+    # normal text
+    tags$p("This is normal text. Select the button below to apply styles"),
+
+    # blue text using ID selector
+    tags$p(
+        id = "myelem",
+        "I am styled using an ID selector"
+    ),
+
+    # red text selected by class name
+    tags$p(
+        class = "error-message",
+        "Let's pretend this is an error message styled using a class selector"
+    ),
+
+    # normal text with link selector example
+    tags$p(
+        "See Mozilla's",
+        tags$a(
+            href = "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_Selectors",
+            "CSS Selector"
+        ),
+        "guide for more examples and information (the link is styled bold)"
+    ),
+
+    # attribute selector
+    tags$p(
+        `data-value` = "12345",
+        "I am styled using an attribute selector"
+    ),
+
+    # pseudo elements
+    tags$p(
+        "this element is styled using pseudo elements"
+    ),
+
+    # button
+    tags$button(
+        id = "btn",
+        class = "shiny-bound-input action-button",
+        "Toggle Styles"
+    )
+
+)
+
+server <- function(input, output, session) {
+    observeEvent(input$btn, {
+        # ID selector
+        toggle_css(elem = "#myelem", css = "blue")
+
+        # Class Selector
+        toggle_css(elem = ".error-message", css = "error")
+
+        # Type selector
+        toggle_css(elem = "a", css = "link")
+
+        # Attribute Selectors (type + attribute)
+        toggle_css(elem = "p[data-value='12345']", css = "italic")
+
+        # Combinator Selector
+        toggle_css(elem = "p:last-of-type", css = "upper")
+    })
+}
+
+# app
+shinyApp(ui, server)
+```
 
 ## Function Reference
 
@@ -97,27 +196,7 @@ This function takes the following arguments
 - `elem`: the selector of an html element that you wish to modify
 - `css`: the css classname that you wish to add
 
-This function uses js's `querySelector` to for selecting elements. You can you select html elements in a number of ways: ID selectors (e.g., `"#myelem"`), class selectors (e.g.,`some-element`), type selectors (e.g., `select`), attribute selectors (e.g., `input[name="some-input-name"]`), combinators (e.g., `:first-child`), etc.. This function will only select the first element using the selector path. See Mozilla's [CSS Selectors guide](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_Selectors) for more information.
-
-
 #### Examples
-
-Here are a few examples of using the function with different selector types. Let's say there is a block style called `blue-text`.
-
-```r
-# ID selector: <p id="myelem">hello, world</p>
-add_css(elem = "#myelem", css = "blue-text")
-
-# Class Selector: <p class="text">hello, world</p>
-add_css(elem = "text", css = "blue-text")
-
-# Type selector: <p class="text">hello, world</p>
-add_css(elem = "p", css = "blue-text")
-
-# Attribute Selectors: <p data-value="hello world">hello, world</p>
-add_css(elem = "[data-value='helo world']", css = "blue-text")   # attribute only
-add_css(elem = "p[data-value='helo world']", css = "blue-text")  # type + attribute
-```
 
 The following example demonstrates how to add a class to an element when a button is clicked.
 
@@ -201,11 +280,7 @@ print(d)
 
 ### clear_inputs
 
-This function sets the value text-based inputs to `""` (nothing) or to a value of your choice. Enter one or more elements.
-
-```r
-clear_inputs(elem = "#username")
-```
+TBD
 
 <span id="console_log" />
 
@@ -329,7 +404,18 @@ shinyApp(ui, server)
 
 ### hide_elem
 
-This function hides an element using a corresponding class name of `hidden` or by one of your choice (similar to `remove_css`) and sets the attribute `hidden`. The function is structured this way to allow you to hide elements using other css transformations and to allow for content that needs to be visually hidden. If you have content that you want to hide and it is purely visually, I would recommend using the following markup for the class hidden as opposed to `display: none;`
+`hide_elem` can be used for hidden an element in your shiny UI. This function works be removing a css class rather than modifying display properties as this approach is not always web accessible friendly. In a separate css file or in at the top of the app, define a css class name with `hidden`. 
+
+#### Use
+
+This function takes the following arguments.
+
+- `elem`: an element to hide; use an ID, class, type selector, etc.
+- `css`: the name of the class used to hide elements (use `hidden`)
+
+#### Examples
+
+To visually hide an element, I recommend using the following css markup.
 
 ```css
 .hidden {
@@ -341,39 +427,172 @@ This function hides an element using a corresponding class name of `hidden` or b
     overflow: hidden;
 }
 ```
-The JS function uses `querySelector` so you can enter an id or a class name.
+
+For goed accessibilty practices, I strongly recommend using the attribute `aria-hidden` and modifying this attribute using the function `set_element_attribute`.
 
 ```r
-# in r
-hide_elem(elem = "#mydiv")
+library(shiny)
+
+# ui
+ui <- tagList(
+    browsertools::use_browsertools(),
+    tags$head(
+        tags$style(
+            ".msg {",
+            "color: red;",
+            "}",
+            ".secret-message {",
+            "position: absolute;",
+            "clip: rect(0, 0, 0, 0);",
+            "clip: rect(0 0 0 0);",
+            "width: 1px;",
+            "height: 1px;",
+            "overflow: hidden;",
+            "}"
+        )
+    ),
+    tags$main(
+        tags$h1("show_elem example"),
+        tags$p("Click the button to reveal a secret message"),
+        tags$p(
+            id = "secret",
+            class = "msg",
+            `aria-hidden` = "false",
+            "Oh, no! The secret message is visible. Click the button to hide it."
+        ),
+        tags$button(
+            id = "btn",
+            class = "action-button shiny-bound-input",
+            "Hide Message"
+        )
+    )
+)
+
+# server
+server <- function(input, output, session) {
+    observeEvent(input$btn, {
+        browsertools::hide_elem(elem = "#secret", css = "secret-message")
+        browsertools::set_element_attribute(
+            elem = "#secret",
+            attr = "aria-hidden",
+            value = "true"
+        )
+    })
+}
+
+# app
+shinyApp(ui, server)
 ```
-
-You can also tell the function to remove another css class using the `css` argument.
-
-```r
-hide_elem(elem = "#mydiv", css = "my-custom-class")
-```
-
-See also [show_elem](#show_elem).
 
 <span id="inner_html" />
 
 ### inner_html
 
-The function `inner_html` updates the content of an element. You can use either an id or class name. Use the `delay` attribute to add a pause before updating content. This is useful content rendered server-side. The `delay` argument is time in milliseconds.
+`inner_html` allows you to modify the internal content of an element. 
+
+#### Use
+
+This function takes the following input arguments
+
+- `elem`: a selector path of the element you wish to modify
+- `string`: a character string containing the text or html to insert
+- `delay`: add a pause before the function is run (in milliseconds). This is useful for content rendered server side. 
+
+
+#### Examples
+
+The following example provides an example using the inner_html function with server-side rendered content.
 
 ```r
-inner_html(elem = "#mytitle", string = "Hello, world!", delay = 50)
+library(shiny)
+
+# ui
+ui <- tagList(
+    browsertools::use_browsertools(),
+    tags$main(
+        tags$h1("inner_html example"),
+        tags$p("Send a message to a server-side rendered UI element."),
+        tags$form(
+            tags$label(
+                `for` = "msg",
+                "Enter a message"
+            ),
+            tags$input(
+                id = "msg",
+                class = "shiny-bound-input",
+                type = "text"
+            ),
+            tags$button(
+                id = "btn",
+                class = "action-button shiny-bound-input",
+                "Hide Message"
+            )
+        ),
+        uiOutput("message")
+    )
+)
+
+# server
+server <- function(input, output, session) {
+    observeEvent(input$btn, {
+        output$message <- renderUI({
+            tags$section(
+                tags$h2("Here is your message"),
+                tags$p(id = "user-message")
+            )
+        })
+        browsertools::inner_html(
+            elem = "#user-message",
+            string = input$msg,
+            delay = 50
+        )
+    })
+}
+
+# app
+shinyApp(ui, server)
 ```
 
 <span id="refresh_page" />
 
 ### refresh_page
 
-When called in the server, this will refresh the application. 
+`refresh_page` will trigger a page refresh. 
+
+#### Use
+
+This function takes no input arguments
+
+#### Examples
+
+The following example shows how to refresh a page when a button is clicked.
 
 ```r
-refresh_Page()
+library(shiny)
+
+# ui
+ui <- tagList(
+    browsertools::use_browsertools(),
+    tags$main(
+        tags$h1("refresh_page example"),
+        tags$p("Click the button to refresh the app"),
+        tags$button(
+            id = "btn",
+            class = "action-button shiny-bound-input",
+            "Go"
+        )
+    )
+)
+
+# server
+server <- function(input, output, session) {
+    observeEvent(input$btn, {
+        browsertools::refresh_page()
+    })
+}
+
+# app
+shinyApp(ui, server)
 ```
 
 <span id="remove_css" />
@@ -461,7 +680,62 @@ shinyApp(ui, server)
 
 ### remove_element_attribute
 
-TBD
+The `remove_element_attribute` allows you to modify the attributes of a specific element. This is useful for creating functional components.
+
+#### Use
+
+This function takes the following arguments
+
+- `elem`: a selector for an html element (ID, class, type, etc.)
+- `attr`: the name of the attribute you would like to remove
+
+
+#### Examples
+
+The following example shows how to remove an ID from an HTML element.
+
+```r
+library(shiny)
+
+# ui
+ui <- tagList(
+    browsertools::use_browsertools(),
+    tags$head(
+        tags$style(
+            ".blue{color:blue;}"
+        )
+    ),
+    tags$main(
+        tags$h1("remove_element_attribute example"),
+        tags$p(
+            id = "txt",
+            class = "blue",
+            "Click the button to remove this element's class (use inspect element)"
+        ),
+        tags$button(
+            id = "btn",
+            class = "action-button shiny-bound-input",
+            "Go"
+        )
+    )
+)
+
+# server
+server <- function(input, output, session) {
+    observeEvent(input$btn, {
+        browsertools::remove_element_attribute(
+            elem = "#txt",
+            attr = "class"
+        )
+    })
+}
+
+# app
+shinyApp(ui, server)
+```
+
+**NOTE**: This example is for demonstration purposes only. Use `remove_css` for removing classes from an element.
+
 
 <span id="scroll_to_top" />
 
@@ -511,16 +785,80 @@ shinyApp(ui, server)
 
 ### set_element_attribute
 
-TBD
+`set_element_attribute` can used for modifying a attribute of an element from the shiny server. This is useful for building custom functional components.
 
+#### Use
+
+This function takes the following arguments.
+
+- `elem`: a selector for an html element (ID, class, type, etc.)
+- `attr`: the name of the attribute you would like to remove
+- `value`: the new value to assign to the selected attribute
+
+#### Example
+
+The following example shows how to update an attribute (`data-value`) when a button is clicked. Use inspect element to see the changes.
+
+```r
+library(shiny)
+
+# ui
+ui <- tagList(
+    browsertools::use_browsertools(),
+    tags$head(
+        tags$style(
+            ".blue{color:blue;}"
+        )
+    ),
+    tags$main(
+        tags$h1("refresh_page example"),
+        tags$p(
+            id = "txt",
+            class = "blue",
+            "Click the button to remove this element's class (use inspect element)"
+        ),
+        tags$button(
+            id = "btn",
+            class = "action-button shiny-bound-input",
+            "Go"
+        )
+    )
+)
+
+# server
+server <- function(input, output, session) {
+    observeEvent(input$btn, {
+        browsertools::set_element_attribute(
+            elem = "#txt",
+            attr = "data-value",
+            value = "123456789"
+        )
+    })
+}
+
+# app
+shinyApp(ui, server)
+```
 
 <span id="show_elem" />
 
 ### show_elem
 
-This function shows an element by id or class name. This function works be removing a class name `hidden` rather than modifying the display properties. In the css file assign a class name `hidden` associated with the element you want to show/hide. If you have content that you want to hide and it is purely visually, I would recommend using the following markup for the class hidden as opposed to `display: none;`
+`show_elem` can be used for showing a hidden element. This function worked by removing a css class rather than modifying display properties as this approach may not always be web accessible. In the css file assign a class name `hidden` and then add it in the list of classnames.
+
+#### Use
+
+This function takes the following arguments
+
+- `elem`: an element to show; enter an ID, class, type, etc.
+- `css`: the classname to remove from an element (default is "hidden")
+
+#### Examples
+
+To visually hide an element, I recommend using the following css markup as opposed to `display: none;`
 
 ```css
+/* css */
 .hidden {
     position: absolute;
     clip: rect(0, 0, 0, 0);
@@ -531,23 +869,96 @@ This function shows an element by id or class name. This function works be remov
 }
 ```
 
-In R...
+In the UI, add the class `hidden` to the element that you want to hide. For good accessibilty practices, I strongly recommend using the attribute `aria-hidden` as well.
 
 ```r
-show_elem(elem = "#sidebar")
+tags$p(
+    id = "message",
+    class = "hidden",
+    `aria-hidden` = "true",
+    "Hello, World!"
+)
 ```
 
-You can also specify another class to use.
+Then in the shiny server, remove the class and modify the aria attribute (using the function `set_element_attribute`)
 
 ```r
-show_elem(elem = "#sidebar", css = "my-class")
+remove_css(elem = "#msg", class = "hidden")
+set_element_attribute(elem = "#msg", attr = "aria-hidden", value = "false")
+```
+
+The following example demonstrates how to show a hidden element using a custom styles and aria attributes.
+
+```r
+library(shiny)
+
+# ui
+ui <- tagList(
+    browsertools::use_browsertools(),
+    tags$head(
+        tags$style(
+            ".msg {",
+            "color: red;",
+            "}",
+            ".secret-message {",
+            "position: absolute;",
+            "clip: rect(0, 0, 0, 0);",
+            "clip: rect(0 0 0 0);",
+            "width: 1px;",
+            "height: 1px;",
+            "overflow: hidden;",
+            "}"
+        )
+    ),
+    tags$main(
+        tags$h1("show_elem example"),
+        tags$p("Click the button to reveal a secret message"),
+        tags$p(
+            id = "secret",
+            class = "msg secret-message",
+            `aria-hidden` = "true",
+            "Oh, no! You found the secret message."
+        ),
+        tags$button(
+            id = "btn",
+            class = "action-button shiny-bound-input",
+            "Reveal"
+        )
+    )
+)
+
+# server
+server <- function(input, output, session) {
+    observeEvent(input$btn, {
+        browsertools::show_elem(elem = "#secret", css = "secret-message")
+        browsertools::set_element_attribute(
+            elem = "#secret",
+            attr = "aria-hidden",
+            value = "false"
+        )
+    })
+}
+
+# app
+shinyApp(ui, server)
 ```
 
 <span id="toggle_css" />
 
 ### toggle_css
 
-This function toggles a specific class of an element.
+The `toggle_css` function will toggle a class of an element regardless of the current state (i.e., add or remove) 
+
+#### Use
+
+This function takes the following arguments.
+
+- `elem`: the selector for the element you would like to modify (i.e., id, class, type selector, etc.)
+- `css`: the name of the class you want to toggle.
+
+#### Examples 
+
+The following example demonstrates how to toggle a css class when a button is clicked.
 
 ```r
 library(shiny)
