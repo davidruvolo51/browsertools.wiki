@@ -3,13 +3,16 @@ The following functions are available. Click on a function name to view more.
 | function              | arguments | description | 
 | :-------              | :-------- | :---------- |
 | [`add_css`](#add_css) | `elem`, `css` | add a css class to an element
+| [`as_js_object](#as_js_object) | `x` | a data.frame to convert to javascript object
 | [`clear_inputs`](#clear_inputs) | `elem`, `value` | set input values to `value = ""` or a user defined value. 
-| [`console_log`](#console_log) | `x`, `asDir=TRUE` | log values to the browser console
+| [`console_log`](#console_log) | `x` | log values to the browser console
+| [`console_table](#console_table) | `x` | a json object to display in the console; use `as_js_object` function to convert your data before passing into the function
 | [`hide_elem`](#hide_elem) | `elem`, `css` | hides an element by adding a class by name or `hidden` 
 | [`inner_html`](#inner_html) | `elem`, `string`, `delay` | write values to an element. 
 | [`refresh_page`](#refresh_page) |  --- | trigger a page refresh (`history.go(0)`)
 | [`remove_css`](#remove_css) | `elem`, `css` | remove a css class from an element
 | [`remove_element`](#remove_element) | `elem` | remove an element from the DOM
+| [`remove_element_attribute](#remove_element_attribute) | `elem`, `attr` | remove an attribute from an element
 | [`set_element_attribute`](#set_element_attribute) | `elem`, `attr`, `value` | update an attribute of an element 
 | [`scroll_to_top`](#scroll_to_top) | --- | scroll to top of page
 | [`show_elem`](#show_elem) | `elem`, `css` | show an element by removing a class name or `hidden`
@@ -58,6 +61,35 @@ server <- function(input, output, session) {
 
 # app
 shinyApp(ui, server)
+```
+
+<span id="as_js_object" />
+
+### as_js_object
+
+This function converts a data.frame into a javascript object. This is useful for passing R data objects into javascript libraries such as D3.
+
+```r
+d <- browsertools::as_js_object(iris[1:5, ])
+print(d)
+# 
+# [[1]]
+# [[1]]$Sepal.Length
+# [1] 5.1
+# 
+# [[1]]$Sepal.Width
+# [1] 3.5
+# 
+# [[1]]$Petal.Length
+# [1] 1.4
+# 
+# [[1]]$Petal.Width
+# [1] 0.2
+# 
+# [[1]]$Species
+# [1] setosa
+# Levels: setosa versicolor virginica
+# ...
 ```
 
 <span id="clear_inputs" />
@@ -282,6 +314,11 @@ server <- function(input, output, session) {
 shinyApp(ui, server)
 ```
 
+<span id="remove_element_attribute" />
+
+### remove_element_attribute
+
+TBD
 
 <span id="scroll_to_top" />
 
@@ -327,6 +364,13 @@ server <- function(input, output, session) {
 shinyApp(ui, server)
 ```
 
+<span id="set_element_attribute" />
+
+### set_element_attribute
+
+TBD
+
+
 <span id="show_elem" />
 
 ### show_elem
@@ -354,16 +398,6 @@ You can also specify another class to use.
 
 ```r
 show_elem(elem = "#sidebar", css = "my-class")
-```
-
-<span id="set_element_attribute" />
-
-### set_element_attribute
-
-Use this function to modify any attribute of an element.
-
-```r
-set_element_attribute(elem = "#sidebar", attr="data-value", value = "hello-world")
 ```
 
 <span id="toggle_css" />
