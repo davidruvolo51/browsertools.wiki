@@ -1,5 +1,3 @@
-# Browsertools Reference
-
 On this page, you can find more information about the functions included in the `browsertools` package.
 
 ## Contents
@@ -11,6 +9,7 @@ On this page, you can find more information about the functions included in the 
     - [`use_browsertools`](#use_browsertools)
     - [`add_css`](#add_css)
     - [`as_js_object`](#as_js_object)
+    - [`console_error`](#console_error)
     - [`clear_inputs`](#clear_inputs)
     - [`console_log`](#console_log)
     - [`console_table`](#console_table)
@@ -36,6 +35,7 @@ The functions and their arguments and descriptions included in the `browsertools
 | [`use_browsertools`](#use_browsertools) | --- | loads the browsertool dependencies into your shiny app (required)
 | [`add_css`](#add_css) | `elem`, `css` | add a css class to an element
 | [`as_js_object`](#as_js_object) | `x` | a data.frame to convert to javascript object
+| [`console_error`](#console_error) | `x` | send an error message to the console
 | [`clear_inputs`](#clear_inputs) | `elem`, `value` | set input values to `value = ""` or a user defined value. 
 | [`console_log`](#console_log) | `x` | log values to the browser console
 | [`console_table`](#console_table) | `x` | a json object to display in the console; use `as_js_object` function to convert your data before passing into the function
@@ -276,11 +276,51 @@ print(d)
 # ...
 ```
 
-<span id="clear_inputs" />
+<span id="console_error" />
 
-### clear_inputs
+### console_error
 
-TBD
+`console_error` allows you to log an error message to the browser's console. This can help for sending messages for debugging production applications.
+
+#### Use
+
+This function takes the following arguments.
+
+- `x`: an error message to display
+
+#### Examples
+
+```r
+library(shiny)
+
+# ui
+ui <- tagList(
+    browsertools::use_browsertools(),
+    tags$main(
+        tags$h1("console_error example"),
+        tags$p(
+            id = "txt",
+            "Open the dev console, and then click the button."
+        ),
+        tags$button(
+            id = "btn",
+            class = "action-button shiny-bound-input",
+            "Send Message"
+        )
+    )
+)
+
+# server
+server <- function(input, output, session) {
+    observeEvent(input$btn, {
+        browsertools::console_error(x = "Something went wrong when you clicked the button")
+    })
+}
+
+# app
+shinyApp(ui, server)
+```
+ 
 
 <span id="console_log" />
 
