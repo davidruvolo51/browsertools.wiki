@@ -14,6 +14,7 @@ On this page, you can find more information about the functions included in the 
     - [`console_table`](#console_table)
     - [`console_warn`](#console_warn)
     - [`hide_elem`](#hide_elem)
+    - [`insert_adjacent_html`](#insert_adjacent_html)
     - [`inner_html`](#inner_html)
     - [`refresh_page`](#refresh_page)
     - [`remove_css`](#remove_css)
@@ -40,6 +41,7 @@ The functions and their arguments and descriptions included in the `browsertools
 | [`console_table`](#console_table) | `data` | a json object to display in the console; use `as_js_object` function to convert your data before passing into the function
 | [`console_warn`](#console_warn) | `message` | display warning message in the console 
 | [`hide_elem`](#hide_elem) | `elem`, `css` | hides an element by adding a class by name or `hidden` 
+| [`insert_adjacent_html`](#insert_adjacent_html) | `id`, `html`, `position` | add an html element(s) to a parent element
 | [`inner_html`](#inner_html) | `elem`, `string`, `delay` | write values to an element. 
 | [`refresh_page`](#refresh_page) |  --- | trigger a page refresh (`history.go(0)`)
 | [`remove_css`](#remove_css) | `elem`, `css` | remove a css class from an element
@@ -568,6 +570,56 @@ server <- function(input, output, session) {
 # app
 shinyApp(ui, server)
 ```
+
+<span id="insert_adjacent_html" />
+
+### insert_adjacent_html
+
+Render shiny tags an html string into the document.
+
+#### Use
+
+This function takes the following arguments
+
+- `id`: an id of a parent element (i.e., container) to render new elements into
+- `html`: html content to add to the document. Can be shiny tags object, html tags, or an html string
+- `position`: specify where in the output container you want to the render the new elements into (i.e., `beforebegin`, `afterbegin`, `beforeend`, `afterend`)\*
+
+\*Note: See Mozilla's [insertAdjacementHTML](https://developer.mozilla.org/en-US/docs/Web/API/Element/insertAdjacentHTML) documentation for more information on positions
+
+#### Examples
+
+```r
+library(shiny)
+
+# ui
+ui <- tagList(
+    browsertools::use_browsertools(),
+    tags$main(id = "main",
+        tags$h1("insert_adjacent_html example"),
+        tags$p("Click the button to add a new", tags$code("<p>"), "tag."),
+        tags$button(
+            id = "btn",
+            class = "action-button shiny-bound-input",
+            "Add Button"
+        )
+    )
+)
+
+# server
+server <- function(input, output, session) {
+    observeEvent(input$btn, {
+        browsertools::insert_adjacent_html(
+            id = "main",
+            html = tags$p("Hello, world! I'm a new message")
+        )
+    })
+}
+
+# app
+shinyApp(ui, server)
+```
+
 
 <span id="inner_html" />
 
