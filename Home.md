@@ -12,6 +12,7 @@ On this page, you can find more information about the functions included in the 
     - [`console_error`](#console_error)
     - [`console_log`](#console_log)
     - [`console_table`](#console_table)
+    - [`console_warn`](#console_warn)
     - [`hide_elem`](#hide_elem)
     - [`inner_html`](#inner_html)
     - [`refresh_page`](#refresh_page)
@@ -34,9 +35,10 @@ The functions and their arguments and descriptions included in the `browsertools
 | [`use_browsertools`](#use_browsertools) | --- | loads the browsertool dependencies into your shiny app (required)
 | [`add_css`](#add_css) | `elem`, `css` | add a css class to an element
 | [`as_js_object`](#as_js_object) | `x` | a data.frame to convert to javascript object
-| [`console_error`](#console_error) | `x` | send an error message to the console
-| [`console_log`](#console_log) | `x` | log values to the browser console
-| [`console_table`](#console_table) | `x` | a json object to display in the console; use `as_js_object` function to convert your data before passing into the function
+| [`console_error`](#console_error) | `message` | send an error message to the console
+| [`console_log`](#console_log) | `message` | display a message or data in the console
+| [`console_table`](#console_table) | `data` | a json object to display in the console; use `as_js_object` function to convert your data before passing into the function
+| [`console_warn`](#console_warn) | `message` | display warning message in the console 
 | [`hide_elem`](#hide_elem) | `elem`, `css` | hides an element by adding a class by name or `hidden` 
 | [`inner_html`](#inner_html) | `elem`, `string`, `delay` | write values to an element. 
 | [`refresh_page`](#refresh_page) |  --- | trigger a page refresh (`history.go(0)`)
@@ -284,7 +286,7 @@ print(d)
 
 This function takes the following arguments.
 
-- `x`: an error message to display
+- `message`: an error message to display
 
 #### Examples
 
@@ -311,7 +313,7 @@ ui <- tagList(
 # server
 server <- function(input, output, session) {
     observeEvent(input$btn, {
-        browsertools::console_error(x = "Something went wrong when you clicked the button")
+        browsertools::console_error(message = "Something went wrong when you clicked the button")
     })
 }
 
@@ -330,7 +332,7 @@ shinyApp(ui, server)
 
 This function has one input argument.
 
-- `x`: an R object to send to the browser console (i.e., value, string, array, etc.).
+- `message`: an R object to send to the browser console (i.e., value, string, array, etc.).
 
 If you would like to display a data.frame in the console, I would recommend using [`as_js_object`](#as_js_object) and [`console_table`](#console_table)
 
@@ -340,7 +342,7 @@ Use this function in the shiny server as written in the following examples.
 
 ```r
 # in server.R
-console_log(x = "Hello, Browser! I am sent from the shiny server.")
+console_log(message = "Hello, Browser! I am sent from the shiny server.")
 ```
 
 The following example shows how to use this function using based on client interaction.
@@ -368,7 +370,7 @@ ui <- tagList(
 # server
 server <- function(input, output, session) {
     observeEvent(input$btn, {
-        browsertools::console_log(x = "hello, world!")
+        browsertools::console_log(message = "hello, world!")
     })
 }
 
@@ -386,7 +388,7 @@ The `console_table` function is useful for printing data in the js console in ta
 
 This function takes one argument.
 
-- `x`: a converted R object into JS format
+- `data`: a converted R object into JS format
 
 To send data to the console. Use the function `as_js_object` to transform data into a javascript object. (See examples)
 
@@ -396,7 +398,7 @@ Convert data before sending using `console_table`.
 
 ```r
 df <- as_js_object(x = iris[1:5, ])
-console_table(x = df)
+console_table(data = df)
 ```
 
 The following example demonstates how to send data to the console when a button is clicked. 
@@ -429,8 +431,53 @@ server <- function(input, output, session) {
         d <- browsertools::as_js_object(iris[1:5, ])
 
         # send to console
-        browsertools::console_table(d)
+        browsertools::console_table(data = d)
         
+    })
+}
+
+# app
+shinyApp(ui, server)
+```
+
+<span id="console_warn" />
+
+### console_warn
+
+Use `console_warn` to display a warning message in the browser's console.
+
+#### Use
+
+This function takes the following arguments
+
+- `message`: a warning message to display
+
+### Examples
+
+```r
+library(shiny)
+
+# ui
+ui <- tagList(
+    browsertools::use_browsertools(),
+    tags$main(
+        tags$h1("console_warn example"),
+        tags$p(
+            id = "txt",
+            "Open the dev console, and then click the button."
+        ),
+        tags$button(
+            id = "btn",
+            class = "action-button shiny-bound-input",
+            "Send Message"
+        )
+    )
+)
+
+# server
+server <- function(input, output, session) {
+    observeEvent(input$btn, {
+        browsertools::console_warn(message = "This is to notify you that something will happen when the button is clicked")
     })
 }
 
