@@ -10,7 +10,6 @@ On this page, you can find more information about the functions included in the 
     - [`add_css`](#add_css)
     - [`as_js_object`](#as_js_object)
     - [`console_error`](#console_error)
-    - [`clear_inputs`](#clear_inputs)
     - [`console_log`](#console_log)
     - [`console_table`](#console_table)
     - [`hide_elem`](#hide_elem)
@@ -36,7 +35,6 @@ The functions and their arguments and descriptions included in the `browsertools
 | [`add_css`](#add_css) | `elem`, `css` | add a css class to an element
 | [`as_js_object`](#as_js_object) | `x` | a data.frame to convert to javascript object
 | [`console_error`](#console_error) | `x` | send an error message to the console
-| [`clear_inputs`](#clear_inputs) | `elem`, `value` | set input values to `value = ""` or a user defined value. 
 | [`console_log`](#console_log) | `x` | log values to the browser console
 | [`console_table`](#console_table) | `x` | a json object to display in the console; use `as_js_object` function to convert your data before passing into the function
 | [`hide_elem`](#hide_elem) | `elem`, `css` | hides an element by adding a class by name or `hidden` 
