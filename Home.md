@@ -498,14 +498,14 @@ shinyApp(ui, server)
 This function takes the following arguments.
 
 - `elem`: an element to hide; use an ID, class, type selector, etc.
-- `css`: the name of the class used to hide elements (use `hidden`)
+- `css`: the name of the class used to hide elements (default: `.browsertools-hidden`; included in package)
 
 #### Examples
 
-To visually hide an element, I recommend using the following css markup.
+To visually hide an element, the function `hide_elem` adds the following css class to the target element.
 
 ```css
-.hidden {
+.browsertools-hidden {
     position: absolute;
     clip: rect(0, 0, 0, 0);
     clip: rect(0 0 0 0);
@@ -515,7 +515,7 @@ To visually hide an element, I recommend using the following css markup.
 }
 ```
 
-For goed accessibilty practices, I strongly recommend using the attribute `aria-hidden` and modifying this attribute using the function `set_element_attribute`.
+For good accessibility practices, I strongly recommend using the attribute `aria-hidden` and modifying this attribute using the function `set_element_attribute`.
 
 ```r
 library(shiny)
@@ -527,14 +527,6 @@ ui <- tagList(
         tags$style(
             ".msg {",
             "color: red;",
-            "}",
-            ".secret-message {",
-            "position: absolute;",
-            "clip: rect(0, 0, 0, 0);",
-            "clip: rect(0 0 0 0);",
-            "width: 1px;",
-            "height: 1px;",
-            "overflow: hidden;",
             "}"
         )
     ),
@@ -558,7 +550,7 @@ ui <- tagList(
 # server
 server <- function(input, output, session) {
     observeEvent(input$btn, {
-        browsertools::hide_elem(elem = "#secret", css = "secret-message")
+        browsertools::hide_elem(elem = "#secret")
         browsertools::set_element_attribute(
             elem = "#secret",
             attr = "aria-hidden",
@@ -988,15 +980,14 @@ shinyApp(ui, server)
 This function takes the following arguments
 
 - `elem`: an element to show; enter an ID, class, type, etc.
-- `css`: the classname to remove from an element (default is "hidden")
+- `css`: the name of the class used to show hidden elements (default: `.browsertools-hidden`; included in package)
 
 #### Examples
 
-To visually hide an element, I recommend using the following css markup as opposed to `display: none;`
+To visually show a hidden element, the function `show_elem` removes the following css class to the target element.
 
 ```css
-/* css */
-.hidden {
+.browsertools-hidden {
     position: absolute;
     clip: rect(0, 0, 0, 0);
     clip: rect(0 0 0 0);
@@ -1036,14 +1027,6 @@ ui <- tagList(
         tags$style(
             ".msg {",
             "color: red;",
-            "}",
-            ".secret-message {",
-            "position: absolute;",
-            "clip: rect(0, 0, 0, 0);",
-            "clip: rect(0 0 0 0);",
-            "width: 1px;",
-            "height: 1px;",
-            "overflow: hidden;",
             "}"
         )
     ),
@@ -1067,7 +1050,7 @@ ui <- tagList(
 # server
 server <- function(input, output, session) {
     observeEvent(input$btn, {
-        browsertools::show_elem(elem = "#secret", css = "secret-message")
+        browsertools::show_elem(elem = "#secret")
         browsertools::set_element_attribute(
             elem = "#secret",
             attr = "aria-hidden",
