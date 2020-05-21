@@ -7,6 +7,7 @@ On this page, you can find more information about the functions included in the 
     - [Selecting Elements](#selecting-elements)
 - [Function Reference](#function-reference)
     - [`use_browsertools`](#use_browsertools)
+    - [`debug`](#debug)
     - [`add_css`](#add_css)
     - [`as_js_object`](#as_js_object)
     - [`console_error`](#console_error)
@@ -34,6 +35,7 @@ The functions and their arguments and descriptions included in the `browsertools
 | function              | arguments | description | 
 | :-------              | :-------- | :---------- |
 | [`use_browsertools`](#use_browsertools) | --- | loads the browsertool dependencies into your shiny app (required)
+| [`debug`](#debug) | --- | prints JavaScript errors in the R Console
 | [`add_css`](#add_css) | `elem`, `css` | add a css class to an element
 | [`as_js_object`](#as_js_object) | `x` | a data.frame to convert to javascript object
 | [`console_error`](#console_error) | `message` | send an error message to the console
@@ -179,6 +181,51 @@ ui <- tagList(
 # server.R
 server <- function(input, output, session) {
 
+}
+
+# app
+shinyApp(ui, server)
+```
+
+<span id="debug" />
+
+### debug
+
+`debug` can be used for printing JavaScript errors in the R console. This may be useful if you are developing Shiny applications without a browser (i.e., in the view pane), using RStudio Cloud, or using your preferred dev environment. 
+
+#### Use
+
+This function takes no arguments
+
+#### Examples
+
+The example below demonstrates how to see JS errors in the R console. Click the button to see the errors.
+
+```r
+library(shiny)
+
+# ui
+ui <- tagList(
+    browsertools::use_browsertools(),
+    tags$main(
+        tags$h2("Example Application using Debug"),
+        tags$p("Click the button below to view a hidden message"),
+        tags$button(
+            id = "toggle",
+            class = "shiny-bound-input action-button",
+            "Toggle Message"
+        ),
+        tags$p(id = "txt", class = "visible", "Hello, world!")
+    )
+)
+
+
+# server
+server <- function(input, output, session) {
+    browsertools::debug()
+    observeEvent(input$toggle, {
+        browsertools::toggle_css("txt", "visible")
+    })
 }
 
 # app
